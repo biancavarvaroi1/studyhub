@@ -56,4 +56,21 @@ if(kind==='examGain'){const [g,E,A,f]=v;return graph(2000/f,-Math.max(E,A),Math.
 if(kind==='examSchmitt'){const [vr,r1,r2,E,d,A,f]=v,k=r1/r2,up=(1+k)*vr+k*E,dn=(1+k)*vr-k*E;const input=t=>d+A*Math.sin(2*Math.PI*f*t/1000);let switchUp=Math.asin((up-d)/A),switchDown=Math.PI-Math.asin((dn-d)/A);if(switchUp<0)switchUp+=2*Math.PI;const output=t=>{let phase=(2*Math.PI*f*t/1000)%(2*Math.PI);return phase>=switchUp&&phase<switchDown?E:-E};return graph(2000/f,Math.min(-E,d-A),Math.max(E,d+A),output,input,'t (ms)','u (V)')+'<p class="muted">Mov: ieșire Schmitt, punctat: intrare. Se consideră regimul periodic, cu starea de la început compatibilă cu ciclul anterior.</p>'}
 return '';
 };
+window.CEL_EXAM_GIVEN=(kind,v)=>{
+const txt=(x,y,s)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="#35304d" font-size="12">'+String(s)+'</text>';
+const wire=d=>'<path d="'+d+'" stroke="#514b66" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+const rh=(x,y,w,t)=>'<rect x="'+x+'" y="'+(y-8)+'" width="'+w+'" height="16" rx="2" fill="#fff1d2" stroke="#ad863a" stroke-width="1.5"/>'+txt(x+w/2,y-14,t);
+const rv=(x,y,h,t)=>'<rect x="'+(x-8)+'" y="'+y+'" width="16" height="'+h+'" rx="2" fill="#fff1d2" stroke="#ad863a" stroke-width="1.5"/>'+txt(x+34,y+h/2+4,t);
+const capV=(x,y,t)=>wire('M'+x+' '+(y-35)+'v29 m-15 0h30 m-30 12h30 m-15 0v29')+txt(x+39,y+4,t);
+const ground=(x,y)=>wire('M'+x+' '+y+'v8 m-13 0h26 m-21 5h16 m-12 5h8');
+const dot=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="3" fill="#514b66"/>';
+const svg=(body,desc)=>'<svg viewBox="0 0 360 224" class="cel-circuit" role="img" aria-label="'+desc+'">'+body+'</svg>';
+if(kind==='nortonExam'){const [I,R1,R2,R3,RL]=v;return svg(wire('M35 88V44H142 M212 44H316 V75 M316 145V181H35V128 M113 44V75 M113 145V181 M250 44V75 M250 145V181')+'<circle cx="35" cy="108" r="20" fill="#e9e4ff" stroke="#6855c8" stroke-width="2"/>'+wire('M35 120V96 M29 102L35 96 41 102')+txt(35,78,I+' A')+rv(113,75,70,R1+' Ω')+rh(142,44,70,R2+' Ω')+rv(250,75,70,R3+' Ω')+rv(316,75,70,RL+' kΩ')+dot(113,44)+dot(113,181)+dot(250,44)+dot(250,181)+txt(285,36,'a')+txt(285,198,'b')+ground(180,181),'Circuitul cu sursă de curent și trei rezistoare, cu sarcina conectată')}
+if(kind==='examRC'){const [E,R,C]=v;return svg(wire('M40 95V45H83 M83 45L111 30 M117 45H145 M225 45H290 V80 M290 150V180H40V135')+'<circle cx="40" cy="115" r="20" fill="#e9e4ff" stroke="#6855c8" stroke-width="2"/>'+txt(40,110,'+')+txt(40,128,'−')+txt(40,145,E+' V')+rh(145,45,80,R+' Ω')+capV(290,115,C+' nF')+dot(290,45)+dot(290,180)+txt(314,41,'a')+txt(314,195,'b')+ground(180,180),'Circuit de încărcare RC cu întrerupător')}
+if(kind==='examBand'){const [R,C]=v;return svg(wire('M20 50H74 M74 35V65 M86 35V65 M86 50H125 M195 50H335 M235 50V77 M235 147V181H20 M300 50V77 M300 147V181H335')+rh(125,50,70,R+' Ω')+txt(80,24,C+' nF')+rv(235,77,70,R+' Ω')+capV(300,112,C+' nF')+dot(235,50)+dot(235,181)+dot(300,50)+dot(300,181)+txt(22,102,'ui')+txt(335,102,'uo')+ground(175,181),'Filtru RC trece-bandă, serie C R la intrare și R C paralel la ieșire')}
+if(kind==='examSchmitt'){const [vr,r1,r2,E]=v;return svg('<path d="M150 76L150 166 248 121Z" fill="#eae5ff" stroke="#6855c8" stroke-width="2"/>'+wire('M20 99H35 M115 99H150 M135 99V34H162 M242 34H284V121 M248 121H335 M150 143H90V182')+rh(35,99,80,r1+' kΩ')+rh(162,34,80,r2+' kΩ')+dot(135,99)+dot(284,121)+txt(160,103,'+')+txt(160,148,'−')+txt(22,85,'ui')+txt(320,109,'uo')+txt(90,198,'Vref='+vr+' V')+txt(200,62,'+'+E+' V')+txt(200,185,'−'+E+' V'),'Comparator cu reacție pozitivă și referință la intrarea inversoare')}
+if(kind==='examGain'){const [g,E,A,f]=v,non=g>0,rin=non?60:10,rf=non?240:40;let body='<path d="M155 76L155 166 253 121Z" fill="#eae5ff" stroke="#6855c8" stroke-width="2"/>'+wire('M35 99H50 M125 99H155 M140 99V34H172 M252 34H290V121 M253 121H335 M155 143H77')+rh(50,99,75,rin+' kΩ')+rh(172,34,80,rf+' kΩ')+dot(140,99)+dot(290,121)+txt(166,103,'−')+txt(166,148,'+')+txt(320,109,'uo')+txt(201,62,'+'+E+' V')+txt(201,185,'−'+E+' V');body+=non?ground(35,99)+txt(60,151,'ui'):txt(27,85,'ui')+ground(77,143);return svg(body,'Amplificator operațional '+(non?'neinversor':'inversor')+' cu reacție negativă')}
+return '';
+};
+
 })();
